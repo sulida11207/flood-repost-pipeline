@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Laporan Foto Banjir Desa - Aceh</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent: #0ea5e9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .container {
+      max-width: 1080px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    h2 { margin-top: 0; font-size: 1.15rem; color: var(--primary); }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      margin-top: 12px;
+    }
+    input[type="text"], textarea, input[type="file"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .alert-success { background: var(--success-bg); color: var(--success-text); }
+    .alert-error { background: var(--error-bg); color: var(--error-text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .report-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .report-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+    .report-body { padding: 12px; font-size: 0.86rem; }
+    .report-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+    .report-meta { color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; }
+    .report-desc { margin: 0 0 8px; color: #334155; }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .empty { color: var(--muted); font-size: 0.92rem; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Flood Report Photo Pipeline — Aceh</h1>
+    <p>Upload foto kondisi banjir desa Anda. Thumbnail &amp; metadata diproses otomatis di Google Cloud.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Kirim Laporan Foto Banjir</h2>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <label for="desa">Nama Desa / Gampong *</label>
+        <input type="text" id="desa" name="desa" placeholder="Contoh: Gampong Punge" required />
+
+        <label for="kecamatan">Kecamatan / Kabupaten *</label>
+        <input type="text" id="kecamatan" name="kecamatan" placeholder="Contoh: Jaya Baru, Banda Aceh" required />
+
+        <label for="pelapor">Nama Pelapor</label>
+        <input type="text" id="pelapor" name="pelapor" placeholder="Opsional (default: Warga)" />
+
+        <label for="deskripsi">Keterangan Kondisi Banjir</label>
+        <textarea id="deskripsi" name="deskripsi" placeholder="Contoh: Ketinggian air sekitar 60 cm di jalan utama desa"></textarea>
+
+        <label for="photo">Foto Banjir (JPG / PNG / WEBP) *</label>
+        <input type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp" required />
+
+        <button type="submit">Upload Laporan</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Laporan Terbaru (Firestore + Thumbnail)</h2>
+      {% if error_msg %}
+        <div class="alert alert-error">{{ error_msg }}</div>
+      {% endif %}
+
+      {% if reports %}
+        <div class="grid">
+          {% for item in reports %}
+            <article class="report-card">
+              <a href="{{ url_for('serve_media', blob_name=item.original_path) }}" target="_blank" title="Lihat foto asli">
+                <img src="{{ url_for('serve_media', blob_name=item.thumbnail_path) }}" alt="Foto banjir {{ item.desa }}" loading="lazy" />
+              </a>
+              <div class="report-body">
+                <div class="report-title">Desa {{ item.desa }}</div>
+                <div class="report-meta">{{ item.kecamatan }} • {{ item.pelapor }}</div>
+                {% if item.deskripsi %}
+                  <p class="report-desc">{{ item.deskripsi }}</p>
+                {% endif %}
+                <span class="badge">{{ item.thumbnail_size_kb }} KB (Thumb)</span>
+                <span class="badge">{{ item.original_width }}x{{ item.original_height }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">Belum ada laporan foto banjir yang tersimpan di Firestore. Coba upload foto pertama di sebelah kiri, lalu refresh halaman setelah beberapa detik.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

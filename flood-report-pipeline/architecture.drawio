@@ -1,0 +1,51 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T14:55:00.000Z" agent="Gemini" version="24.7.0">
+  <diagram id="flood-pipeline-gcp" name="Flood Report Photo Pipeline">
+    <mxGraphModel dx="1100" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="gcp-box" value="Google Cloud Platform (Region: asia-southeast2 / Jakarta)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#f8fafc;strokeColor=#94a3b8;strokeWidth=2;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="250" y="90" width="820" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="Warga Desa Aceh&#xa;(Web Browser / HTTPS)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e0f2fe;strokeColor=#0284c7;" vertex="1" parent="1">
+          <mxGeometry x="70" y="210" width="50" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudrun" value="Cloud Run (Web App)&#xa;Flask + Gunicorn&#xa;URL Publik HTTPS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="215" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="gcs" value="Cloud Storage (Bucket)&#xa;/uploads/ (Foto Asli)&#xa;/thumbnails/ (Thumbnail)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="215" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="function" value="Cloud Run Functions (Gen 2)&#xa;process_flood_photo (Python)&#xa;Trigger: GCS Finalize" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="215" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="firestore" value="Cloud Firestore (Native)&#xa;Collection: flood_reports&#xa;(Desa, Kecamatan, Path, Waktu)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ede9fe;strokeColor=#7c3aed;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="380" width="200" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="1. Upload Foto (HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;fontSize=11;" edge="1" parent="1" source="user" target="cloudrun">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="2. Simpan ke uploads/" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;fontSize=11;" edge="1" parent="1" source="cloudrun" target="gcs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="3. Eventarc Trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;fontSize=11;" edge="1" parent="1" source="gcs" target="function">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="4. Simpan Thumbnail" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="function" target="gcs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="160" />
+              <mxPoint x="655" y="160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="5. Simpan Metadata" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;fontSize=11;" edge="1" parent="1" source="function" target="firestore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="6. Baca Daftar Laporan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;fontSize=11;" edge="1" parent="1" source="cloudrun" target="firestore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
